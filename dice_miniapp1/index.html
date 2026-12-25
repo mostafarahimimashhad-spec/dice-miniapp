@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090d1c">
+  <title>تاس طلایی</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#090d1c;--panel:#131b31;--muted:#9ba8c7;--gold:#ffd36a;--cyan:#62e5db;--pink:#ff729b}
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#26365e 0,#111a31 34%,var(--bg) 72%);color:#f6f7ff}
+    body{min-height:100vh;padding:18px 16px 28px;overflow-x:hidden}
+    .wrap{max-width:480px;margin:auto}
+    .top{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 18px}
+    .brand{display:flex;gap:10px;align-items:center}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#ffe9a4,#d99b2b);display:grid;place-items:center;box-shadow:0 7px 25px #e6a93644;font-size:23px}
+    .brand strong{font-size:16px;display:block}.brand small{color:var(--muted);font-size:11px}
+    .pill{border:1px solid #ffffff18;background:#ffffff0b;padding:8px 11px;border-radius:30px;color:#cbd5f0;font-size:11px}
+    .balance{background:linear-gradient(120deg,#1d2b4c,#17213a);border:1px solid #ffffff15;border-radius:22px;padding:17px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 35px #0003}
+    .balance .caption{color:var(--muted);font-size:12px}.balance .amount{font-size:25px;font-weight:800;letter-spacing:.3px;margin-top:5px;color:#fff}.coin{font-size:28px;filter:drop-shadow(0 3px 8px #f4bf4d55)}
+    .stage{height:260px;display:grid;place-items:center;position:relative;perspective:900px;margin:12px 0 0}
+    .glow{position:absolute;width:210px;height:70px;bottom:35px;border-radius:50%;background:#ffcb5b24;filter:blur(26px)}
+    .platform{position:absolute;bottom:30px;width:210px;height:30px;border-radius:50%;background:linear-gradient(90deg,#ffffff00,#e8b44b44,#ffffff00);filter:blur(7px)}
+    .die-wrap{width:128px;height:128px;position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(34deg);transition:transform .7s cubic-bezier(.2,.8,.2,1);z-index:2}
+    .die-wrap.rolling{animation:tumble 1.65s cubic-bezier(.2,.75,.2,1) infinite}
+    @keyframes tumble{0%{transform:rotateX(-24deg) rotateY(34deg) rotateZ(0)}35%{transform:rotateX(170deg) rotateY(220deg) rotateZ(95deg)}70%{transform:rotateX(360deg) rotateY(410deg) rotateZ(210deg)}100%{transform:rotateX(696deg) rotateY(754deg) rotateZ(360deg)}}
+    .face{position:absolute;width:128px;height:128px;border-radius:25px;border:1px solid #fff9;background:linear-gradient(145deg,#fff1c8 0%,#f8d77e 38%,#d99b36 100%);box-shadow:inset 4px 5px 12px #fff9,inset -8px -10px 18px #98601b55,0 14px 28px #0005;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:17px;gap:5px;backface-visibility:hidden}
+    .pip{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#596078,#11182d 65%,#080d1a);box-shadow:inset 1px 2px 3px #0009,0 1px 1px #fff8;align-self:center;justify-self:center;opacity:0}
+    .f1{transform:translateZ(64px)}.f2{transform:rotateY(180deg) translateZ(64px)}.f3{transform:rotateY(90deg) translateZ(64px)}.f4{transform:rotateY(-90deg) translateZ(64px)}.f5{transform:rotateX(90deg) translateZ(64px)}.f6{transform:rotateX(-90deg) translateZ(64px)}
+    .face[data-n="1"] .pip:nth-child(5),.face[data-n="2"] .pip:nth-child(1),.face[data-n="2"] .pip:nth-child(9),.face[data-n="3"] .pip:nth-child(1),.face[data-n="3"] .pip:nth-child(5),.face[data-n="3"] .pip:nth-child(9),.face[data-n="4"] .pip:nth-child(1),.face[data-n="4"] .pip:nth-child(3),.face[data-n="4"] .pip:nth-child(7),.face[data-n="4"] .pip:nth-child(9),.face[data-n="5"] .pip:nth-child(1),.face[data-n="5"] .pip:nth-child(3),.face[data-n="5"] .pip:nth-child(5),.face[data-n="5"] .pip:nth-child(7),.face[data-n="5"] .pip:nth-child(9),.face[data-n="6"] .pip:nth-child(1),.face[data-n="6"] .pip:nth-child(3),.face[data-n="6"] .pip:nth-child(4),.face[data-n="6"] .pip:nth-child(6),.face[data-n="6"] .pip:nth-child(7),.face[data-n="6"] .pip:nth-child(9){opacity:1}
+    .hint{text-align:center;color:#aab5d0;font-size:12px;margin-top:-3px}
+    .result{text-align:center;min-height:34px;margin:6px 0 15px;font-size:14px;color:var(--gold);font-weight:bold}
+    .section-title{font-size:13px;color:#d9e1f7;margin:15px 2px 10px}
+    .stakes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .stake{border:1px solid #ffffff19;background:#ffffff09;color:#eef2ff;border-radius:14px;padding:13px 5px;font:700 13px Tahoma;cursor:pointer;transition:.15s}
+    .stake.active{border-color:var(--gold);background:#ffd36a1b;color:var(--gold);box-shadow:0 0 0 1px #ffd36a22}
+    .custom{display:flex;gap:8px;margin-top:9px}
+    input{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff20;border-radius:13px;padding:13px;color:#fff;font:14px Tahoma;outline:none}
+    input:focus{border-color:#e9bd59}
+    .roll{width:100%;border:0;border-radius:16px;padding:16px;margin-top:15px;background:linear-gradient(100deg,#ffe39a,#e8ad42 58%,#c98325);color:#251704;font:900 16px Tahoma;box-shadow:0 9px 24px #d99b3635;cursor:pointer}
+    .roll:disabled{opacity:.55;cursor:wait}
+    .note{font-size:10px;line-height:1.9;color:#8592b2;text-align:center;margin:13px 8px}
+    .last{border-top:1px solid #ffffff12;margin-top:15px;padding-top:13px;color:#9eabc9;font-size:11px;display:flex;justify-content:space-between}
+    .status{color:var(--cyan)}
+    @media(max-height:700px){.stage{height:215px}.die-wrap{transform:scale(.88) rotateX(-24deg) rotateY(34deg)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">🎲</div><div><strong>تاس طلایی</strong><small>بازی سکه‌ای داخل تلگرام</small></div></div>
+    <div class="pill">نسخه آزمایشی ۱.۰</div>
+  </header>
+  <section class="balance">
+    <div><div class="caption">موجودی سکه‌های شما</div><div class="amount" id="balance">در حال دریافت…</div></div><div class="coin">🪙</div>
+  </section>
+  <section class="stage" aria-label="تاس سه‌بعدی">
+    <div class="glow"></div><div class="platform"></div>
+    <div class="die-wrap" id="die">
+      <div class="face f1" data-n="1"></div><div class="face f2" data-n="6"></div>
+      <div class="face f3" data-n="3"></div><div class="face f4" data-n="4"></div>
+      <div class="face f5" data-n="2"></div><div class="face f6" data-n="5"></div>
+    </div>
+  </section>
+  <div class="hint" id="hint">مبلغ را انتخاب کن و تاس را بینداز</div>
+  <div class="result" id="result">آماده‌ای؟ ✨</div>
+  <div class="section-title">مبلغ بازی را انتخاب کن</div>
+  <div class="stakes" id="stakes">
+    <button class="stake active" data-v="1000">۱٬۰۰۰</button><button class="stake" data-v="5000">۵٬۰۰۰</button><button class="stake" data-v="10000">۱۰٬۰۰۰</button>
+    <button class="stake" data-v="50000">۵۰٬۰۰۰</button><button class="stake" data-v="100000">۱۰۰٬۰۰۰</button><button class="stake" data-v="500000">۵۰۰٬۰۰۰</button>
+  </div>
+  <div class="custom"><input id="custom" type="number" min="10" max="10000000" inputmode="numeric" placeholder="مبلغ دلخواه (۱۰ تا ۱۰٬۰۰۰٬۰۰۰)"></div>
+  <button class="roll" id="roll">🎲 انداختن تاس</button>
+  <p class="note">نتیجه و تغییر موجودی در سرور ثبت می‌شود. مبلغ شرط از موجودی کم نمی‌شود؛ فقط مبنای محاسبه سود یا زیان است، مطابق قوانین فعلی بازی.</p>
+  <div class="last"><span>وضعیت اتصال</span><span class="status" id="status">در حال اتصال…</span></div>
+</div>
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  tg?.ready(); tg?.expand();
+  const $ = id => document.getElementById(id);
+  const balanceEl=$('balance'), resultEl=$('result'), hintEl=$('hint'), statusEl=$('status'), die=$('die'), rollBtn=$('roll');
+  let selected=1000, busy=false, balance=0;
+  document.querySelectorAll('.face').forEach(face=>{for(let i=0;i<9;i++){const p=document.createElement('i');p.className='pip';face.appendChild(p)}});
+  const fmt=n=>Number(n).toLocaleString('fa-IR');
+  const rawFmt=n=>Number(n).toLocaleString('en-US');
+  const initData=tg?.initData || '';
+  async function api(path, body) {
+    const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify({...body,init_data:initData}):undefined});
+    const data=await r.json().catch(()=>({detail:'پاسخ سرور قابل خواندن نیست'}));
+    if(!r.ok) throw new Error(data.detail||'خطا در ارتباط با سرور');
+    return data;
+  }
+  async function load(){
+    if(!initData){statusEl.textContent='فقط از داخل تلگرام باز کن';hintEl.textContent='این صفحه باید از دکمه ربات باز شود.';rollBtn.disabled=true;return}
+    try{const d=await api('/api/me',{});balance=d.balance;balanceEl.textContent=fmt(balance)+' سکه';statusEl.textContent='متصل و امن';rollBtn.disabled=false}
+    catch(e){statusEl.textContent='خطا';hintEl.textContent=e.message;rollBtn.disabled=true}
+  }
+  document.querySelectorAll('.stake').forEach(b=>b.addEventListener('click',()=>{if(busy)return;document.querySelectorAll('.stake').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=Number(b.dataset.v);$('custom').value='';}));
+  $('custom').addEventListener('input',()=>{if($('custom').value){document.querySelectorAll('.stake').forEach(x=>x.classList.remove('active'));selected=Number($('custom').value)}});
+  const poses={1:'rotateX(-24deg) rotateY(34deg)',2:'rotateX(66deg) rotateY(34deg)',3:'rotateX(-24deg) rotateY(-56deg)',4:'rotateX(-24deg) rotateY(124deg)',5:'rotateX(-114deg) rotateY(34deg)',6:'rotateX(-24deg) rotateY(214deg)'};
+  async function roll(){
+    if(busy)return;
+    const custom=$('custom').value.trim(), stake=custom?Number(custom):selected;
+    if(!Number.isSafeInteger(stake)||stake<10||stake>10000000){resultEl.textContent='مبلغ باید بین ۱۰ تا ۱۰٬۰۰۰٬۰۰۰ باشد.';return}
+    if(stake>balance){resultEl.textContent='موجودی برای این مبلغ کافی نیست.';return}
+    busy=true;rollBtn.disabled=true;resultEl.textContent='';hintEl.textContent='تاس در حال چرخش…';statusEl.textContent='در حال ثبت بازی';
+    try{
+      const data=await api('/api/roll',{stake,request_id:crypto.randomUUID()});
+      die.classList.add('rolling');
+      await new Promise(resolve=>setTimeout(resolve,1900));
+      die.classList.remove('rolling');
+      die.style.transform=poses[data.roll];
+      await new Promise(resolve=>setTimeout(resolve,350));
+      balance=data.balance;balanceEl.textContent=fmt(balance)+' سکه';
+      const sign=data.delta>0?'+':'';
+      resultEl.textContent=`${data.roll===6?'🔥 ':'✨ '}عدد ${fmt(data.roll)} — ${sign}${fmt(data.delta)} سکه`;
+      hintEl.textContent=data.delta>0?'تبریک! این دور برنده شدی.':data.delta<0?'این دور باختی؛ دفعه بعد شانس بیشتری داری.':'این دور بدون تغییر موجودی تمام شد.';
+      statusEl.textContent='بازی ثبت شد';
+      tg?.HapticFeedback?.notificationOccurred(data.delta>0?'success':data.delta<0?'warning':'success');
+    }catch(e){die.classList.remove('rolling');resultEl.textContent=e.message;hintEl.textContent='بازی ثبت نشد.';statusEl.textContent='خطا'}
+    finally{busy=false;rollBtn.disabled=false}
+  }
+  rollBtn.addEventListener('click',roll);
+  load();
+})();
+</script>
+</body></html>
